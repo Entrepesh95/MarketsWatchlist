@@ -119,22 +119,52 @@ class WatchlistDB:
         conn.close()
         return [dict(row) for row in rows]
 
+    #this function is in charge of checking if the price is fresh or needs to fetch a new price
+    def get_recent_price(self, symbol, max_age_seconds=10):
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        #query to grab the first row
+        cursor.execute("SELECT * FROM prices WHERE symbol = ? ORDER BY timestamp DESC LIMIT 1", (symbol,))
 
-client = MarketDataClient()
-db = WatchlistDB()
+        #fetching a single row
+        row = cursor.fetchone()
+        conn.close()
 
-# price = client.get_price("bitcoin")
-# db.save_price("bitcoin", price)
 
-# history = db.get_price_history("bitcoin")
-# for row in history:
-#     print(row["timestamp"], "-", row["symbol"], "-", row["price"])
+        if row is None:
+            return None
 
-db.add_symbol("bitcoin")
-db.add_symbol("ethereum")
+        #calculating time to see if the last price is too old avoiding to burn out the API
+        saved_time = datetime.fromisoformat(row["timestamp"])
+        age = datetime.now() - saved_time
 
-for coin in db.get_watchlist():
-    symbol = coin["symbol"]
-    price = client.get_price(symbol)
-    db.save_price(symbol, price)
-    print(f"{symbol}: {price}")
+        if age.total_seconds() < max_age_seconds:
+            return row["price"]
+        return None
+
+if __name__ == "__main__":
+    client = MarketDataClient()
+    db = WatchlistDB()
+
+
+
+    # price = client.get_price("bitcoin")
+    # db.save_price("bitcoin", price)
+
+    # history = db.get_price_history("bitcoin")
+    # for row in history:
+    #     print(row["timestamp"], "-", row["symbol"], "-", row["price"])
+
+    db.add_symbol("bitcoin")
+    db.add_symbol("ethereum")
+
+    for coin in db.get_watchlist():
+        symbol = coin["symbol"]
+
+        price = client.get_recent_price(symbol)
+        if price in None:
+            price = client.get_price(symbol)
+            db.save_price(symbol, price)
+            print(f"{symbol}: {price}")
+        else:
+            print(f"{symbol}: {price}")
