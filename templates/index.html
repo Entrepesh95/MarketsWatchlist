@@ -3,9 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css">
     <title>Market Watchlist</title>
 </head>
 <body>
     <h1>Market Watchlist</h1>
+
+    <h2>add a coin</h2>
+    <input type="text" id="symbol" placeholder="bitcoin, e.g">
+    <button id="add-btn">Add coin</button>
+
+    <h2>Your watchlist</h2>
+    <ul id="watchlist"></ul>
+
+    <script>
+        // a function to return the watchlist
+        async function loadWatchlist() {
+            const response = await fetch("/api/watchlist");
+            const coins = await response.json();
+
+            const list = document.getElementById("watchlist");
+            list.innerHTML = "";
+
+            //looping through each coin and adding it as a list with its respective delete button on the side
+            for (const coin of coins) {
+                const li = document.createElement("li");
+                li.textContent = `${coin.symbol}: $${coin.price}`;
+
+                const removeBtn = document.createElement("button");
+                removeBtn.textContent = "Remove";
+
+                // adding the fuction to the button delete to delete the coin
+                removeBtn.addEventListener("click", async function () {
+                    await fetch (`/api/watchlist/${coin.symbol}`, { method: "DELETE" });
+                    loadWatchlist();
+                });
+                
+                li.appendChild(removeBtn);
+                list.appendChild(li);
+            }
+        }
+
+        //adding a coin when the add button is pressed
+        const addBtn = document.getElementById("add-btn");
+        addBtn.addEventListener("click", async function () {
+            const symbol = document.getElementById("symbol").value;
+            await fetch("/api/watchlist", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ symbol: symbol })
+            });
+            // clear the button after entering a coin
+            document.getElementById("symbol").value = "";
+            loadWatchlist();
+        });
+
+        loadWatchlist();
+    </script>
 </body>
 </html>
