@@ -143,17 +143,9 @@ class WatchlistDB:
         return None
 
 if __name__ == "__main__":
+
     client = MarketDataClient()
     db = WatchlistDB()
-
-
-
-    # price = client.get_price("bitcoin")
-    # db.save_price("bitcoin", price)
-
-    # history = db.get_price_history("bitcoin")
-    # for row in history:
-    #     print(row["timestamp"], "-", row["symbol"], "-", row["price"])
 
     db.add_symbol("bitcoin")
     db.add_symbol("ethereum")
