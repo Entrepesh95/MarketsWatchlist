@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <title>Market Watchlist</title>
 </head>
 <body>
@@ -16,7 +17,54 @@
     <h2>Your watchlist</h2>
     <ul id="watchlist"></ul>
 
+    <div id="chart-section" style="display: none;">
+        <h2>Price chart</h2>
+        <canvas id="priceChart"></canvas>
+    </div>
+    
+
     <script>
+
+        //
+        let chart = null;
+
+        async function showChart(symbol) {
+
+            //this will unhide the chart section when its click
+            document.getElementById("chart-section").style.display = "block";
+
+            // fetching the data from the server
+            const response = await fetch(`/api/history/${symbol}`);
+            const history = await response.json();
+
+            // storing the data as an array for later use it in the chart
+            const labels = history.map(row => row.timestamp);
+            const prices = history.map(row => row.price);
+
+            const ctx = document.getElementById("priceChart");
+            // when changing chart (different symbols) we must destory the previous chart in order to build a new one
+            if (chart) chart.destroy();
+
+            // building the chart with its requisites
+            chart = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `${symbol} price (USD)`,
+                        data: prices,
+                        borderColor: "#111111",
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    plugins: {
+                        title: { display: true, text: `${symbol.toUpperCase()} price history` }
+                    }
+                }
+            });
+        }
+
         // a function to return the watchlist
         async function loadWatchlist() {
             const response = await fetch("/api/watchlist");
@@ -30,6 +78,16 @@
                 const li = document.createElement("li");
                 li.textContent = `${coin.symbol}: $${coin.price}`;
 
+                //creating a chart button with its function
+                const chartBtn = document.createElement("button");
+                chartBtn.textContent = "see Chart";
+                chartBtn.addEventListener("click", function () {
+                    showChart(coin.symbol);
+                });
+
+
+
+                //creating a delete button
                 const removeBtn = document.createElement("button");
                 removeBtn.textContent = "Remove";
 
@@ -40,6 +98,7 @@
                 });
                 
                 li.appendChild(removeBtn);
+                li.appendChild(chartBtn);
                 list.appendChild(li);
             }
         }

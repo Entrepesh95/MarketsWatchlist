@@ -90,3 +90,12 @@ li button {
     font-size: 0.75rem;
     padding: 8px 12px;
 }
+
+/* chart style */
+canvas {
+    background: #fff;
+    border: 3px solid var(--ink);
+    box-shadow: var(--shadow);
+    padding: 12px;
+    margin-top: 10px;
+}

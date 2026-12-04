@@ -120,7 +120,7 @@ class WatchlistDB:
         return [dict(row) for row in rows]
 
     #this function is in charge of checking if the price is fresh or needs to fetch a new price
-    def get_recent_price(self, symbol, max_age_seconds=10):
+    def get_recent_price(self, symbol, max_age_seconds=60):
         conn = self.get_connection()
         cursor = conn.cursor()
         #query to grab the first row
