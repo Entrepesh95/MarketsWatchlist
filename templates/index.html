@@ -96,9 +96,9 @@
                     await fetch (`/api/watchlist/${coin.symbol}`, { method: "DELETE" });
                     loadWatchlist();
                 });
-                
-                li.appendChild(removeBtn);
+
                 li.appendChild(chartBtn);
+                li.appendChild(removeBtn);
                 list.appendChild(li);
             }
         }
